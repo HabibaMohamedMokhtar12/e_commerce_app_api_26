@@ -3,6 +3,9 @@ class EndPoints {
   static String endPoint = "auth/profile";
   static String login = "auth/login";
   static String signUp = "users/";
+  static String profile = "auth/profile";
+  static String allProducts = "products/";
+  static String allCategories = "categories/";
 }
 
 class ApiKeys {

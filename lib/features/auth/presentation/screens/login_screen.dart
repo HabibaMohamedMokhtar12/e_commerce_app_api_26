@@ -1,5 +1,5 @@
 import 'package:ecommerce_app_api_26/features/auth/data/AuthApi/AuthApi.dart';
-import 'package:ecommerce_app_api_26/features/auth/data/Models/token_model.dart';
+import 'package:ecommerce_app_api_26/features/auth/data/Models/response/token_model.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app_api_26/features/auth/presentation/screens/signup_screen.dart';
 import 'package:ecommerce_app_api_26/features/main_wrapper/presentation/screens/main_wrapper.dart';

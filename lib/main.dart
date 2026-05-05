@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ecommerce_app_api_26/core/theme/app_theme.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
 }
 

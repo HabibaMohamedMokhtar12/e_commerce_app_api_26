@@ -1,4 +1,4 @@
-import 'package:ecommerce_app_api_26/features/auth/data/Models/userModel.dart';
+import 'package:ecommerce_app_api_26/features/auth/data/Models/response/userModel.dart';
 import 'package:ecommerce_app_api_26/features/auth/presentation/screens/login_screen.dart';
 import 'package:flutter/material.dart';
 
