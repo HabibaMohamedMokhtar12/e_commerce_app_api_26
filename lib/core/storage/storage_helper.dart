@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class StorageHelper {
   static const _storage = FlutterSecureStorage();
@@ -12,5 +13,15 @@ class StorageHelper {
 
   static Future<void> deleteToken() async {
     await _storage.delete(key: "access_token");
+  }
+
+  static Future<void> saveProfileImage(String url) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString("profile_image", url);
+  }
+
+  static Future<String?> getProfileImage() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString("profile_image");
   }
 }

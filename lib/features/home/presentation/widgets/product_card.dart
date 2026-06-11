@@ -1,6 +1,8 @@
+import 'package:ecommerce_app_api_26/features/cart/data/cart_api/cart_api.dart';
 import 'package:flutter/material.dart';
 
 class ProductCard extends StatelessWidget {
+  final int id;
   final String title;
   final int price;
   final String description;
@@ -8,6 +10,7 @@ class ProductCard extends StatelessWidget {
 
   const ProductCard({
     super.key,
+    required this.id,
     required this.title,
     required this.price,
     required this.description,
@@ -105,16 +108,25 @@ class ProductCard extends StatelessWidget {
                         fontSize: 18,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.blue,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.add,
-                        color: Colors.white,
-                        size: 20,
+                    GestureDetector(
+                      onTap: () async {
+                        await CartApi().addToCart(id);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text("Added To Cart")),
+                        );
+                      },
+
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.blue,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.add,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ],

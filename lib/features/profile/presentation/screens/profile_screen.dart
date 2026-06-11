@@ -1,11 +1,45 @@
+import 'dart:io';
+
+import 'package:ecommerce_app_api_26/core/storage/storage_helper.dart';
 import 'package:ecommerce_app_api_26/features/profile/data/models/profile_model.dart';
 import 'package:ecommerce_app_api_26/features/profile/data/profile_api/profile_api.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  File? selectedImage;
+  String? uploadedImageUrl;
+  Future<void>loadImage()async{
+    uploadedImageUrl=await StorageHelper.getProfileImage();
+    setState(() {});
+  }
+  Future<void> pickImage() async {
+    final picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      setState(() {
+        selectedImage = File(image.path);
+      });
+      String imageUrl = await ProfileApi().uploadImage(image.path);
+      await StorageHelper.saveProfileImage(imageUrl);
+      setState(() {
+        uploadedImageUrl = imageUrl;
+      });
+    }
+  }
+
+  @override
+  void inistate(){
+    super.initState();
+    loadImage();
+  }
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
@@ -56,9 +90,11 @@ class ProfileScreen extends StatelessWidget {
                         child: CircleAvatar(
                           radius: 40,
                           backgroundColor: Colors.white,
-                          backgroundImage: NetworkImage(
-                            profile!.avatar ?? "https://i.pravatar.cc/300",
-                          ),
+                          backgroundImage: uploadedImageUrl != null
+                              ? NetworkImage(uploadedImageUrl!)
+                              : NetworkImage(
+                                  profile!.avatar ?? "http://i.pravatar.cc/300",
+                                ),
                         ),
                       ),
                       const SizedBox(width: 20),
@@ -66,7 +102,7 @@ class ProfileScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            profile.name ?? "",
+                            profile?.name ?? "",
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
@@ -74,7 +110,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            profile.role ?? "member",
+                            profile?.role ?? "member",
                             style: TextStyle(
                               color: Colors.white70,
                               fontSize: 14,
@@ -88,7 +124,7 @@ class ProfileScreen extends StatelessWidget {
                           Icons.edit_outlined,
                           color: Colors.white,
                         ),
-                        onPressed: () {},
+                        onPressed: pickImage,
                       ),
                     ],
                   ),

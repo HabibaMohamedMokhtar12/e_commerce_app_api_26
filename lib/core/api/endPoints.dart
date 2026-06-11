@@ -6,6 +6,7 @@ class EndPoints {
   static String profile = "auth/profile";
   static String allProducts = "products/";
   static String allCategories = "categories/";
+  static String upload = "files/upload";
 }
 
 class ApiKeys {

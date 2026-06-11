@@ -153,6 +153,7 @@ class HomeScreen extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final product = products[index];
                       return ProductCard(
+                        id: product.id!,
                         title: product.title!,
                         price: product.price!,
                         description: product.description!,
