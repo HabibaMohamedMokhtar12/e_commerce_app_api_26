@@ -4,7 +4,11 @@ import 'package:ecommerce_app_api_26/core/storage/storage_helper.dart';
 import 'package:ecommerce_app_api_26/features/profile/data/models/profile_model.dart';
 import 'package:ecommerce_app_api_26/features/profile/data/profile_api/profile_api.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+
+import '../../cubit/profile_cubit.dart';
+import '../../cubit/profile_state.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -16,10 +20,11 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   File? selectedImage;
   String? uploadedImageUrl;
-  Future<void>loadImage()async{
-    uploadedImageUrl=await StorageHelper.getProfileImage();
+  Future<void> loadImage() async {
+    uploadedImageUrl = await StorageHelper.getProfileImage();
     setState(() {});
   }
+
   Future<void> pickImage() async {
     final picker = ImagePicker();
     final image = await picker.pickImage(source: ImageSource.gallery);
@@ -36,162 +41,188 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   @override
-  void inistate(){
+  void initState() {
     super.initState();
     loadImage();
   }
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      body: FutureBuilder(
-        future: ProfileApi().getProfile(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
-          }
 
-          if (snapshot.hasError || snapshot.data == null) {
-            return Center(
-              child: Text(
-                "Error",
-                style: TextStyle(fontSize: 25, color: Colors.red),
-              ),
-            );
-          }
-          ProfileModel? profile = snapshot.data;
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.fromLTRB(24, 60, 24, 30),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.blue.shade400, Colors.blue.shade700],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => ProfileCubit()..getProfile(),
+      child: BlocBuilder<ProfileCubit, ProfileStates>(
+        builder: (context, state) {
+          return Scaffold(
+            backgroundColor: Colors.grey.shade50,
+            body: Builder(
+              builder: (context) {
+                if (state is ProfileLoadingState) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (state is ProfileErrorState) {
+                  return Center(
+                    child: Text(
+                      state.errorMessage,
+                      style: const TextStyle(fontSize: 20, color: Colors.red),
                     ),
-                    borderRadius: const BorderRadius.vertical(
-                      bottom: Radius.circular(40),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 10,
+                  );
+                }
+
+                if (state is ProfileSuccessState) {
+                  ProfileModel profile = state.profile;
+
+                  return SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(24, 60, 24, 30),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.blue.shade400,
+                                Colors.blue.shade700,
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
                             ),
-                          ],
-                        ),
-                        child: CircleAvatar(
-                          radius: 40,
-                          backgroundColor: Colors.white,
-                          backgroundImage: uploadedImageUrl != null
-                              ? NetworkImage(uploadedImageUrl!)
-                              : NetworkImage(
-                                  profile!.avatar ?? "http://i.pravatar.cc/300",
+                            borderRadius: const BorderRadius.vertical(
+                              bottom: Radius.circular(40),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 3,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 10,
+                                    ),
+                                  ],
                                 ),
-                        ),
-                      ),
-                      const SizedBox(width: 20),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            profile?.name ?? "",
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                          Text(
-                            profile?.role ?? "member",
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        icon: const Icon(
-                          Icons.edit_outlined,
-                          color: Colors.white,
-                        ),
-                        onPressed: pickImage,
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    children: [
-                      _buildSectionTitle('Account Settings'),
-                      _buildProfileTile(
-                        Icons.shopping_bag_outlined,
-                        'My Orders',
-                        'Track your orders',
-                      ),
-                      _buildProfileTile(
-                        Icons.favorite_outline,
-                        'Wishlist',
-                        'Your favorite items',
-                      ),
-                      _buildProfileTile(
-                        Icons.location_on_outlined,
-                        'Shipping Address',
-                        'Manage your addresses',
-                      ),
-                      _buildProfileTile(
-                        Icons.payment_outlined,
-                        'Payment Methods',
-                        'Credit cards, wallets',
-                      ),
-                      const SizedBox(height: 24),
-                      _buildSectionTitle('App Settings'),
-                      _buildProfileTile(
-                        Icons.notifications_none,
-                        'Notifications',
-                        'Control your alerts',
-                      ),
-                      _buildProfileTile(
-                        Icons.lock_outline,
-                        'Privacy',
-                        'Manage your security',
-                      ),
-                      const SizedBox(height: 32),
-                      SizedBox(
-                        width: double.infinity,
-                        child: TextButton.icon(
-                          onPressed: () {},
-                          icon: const Icon(Icons.logout, color: Colors.red),
-                          label: const Text(
-                            'Logout',
-                            style: TextStyle(
-                              color: Colors.red,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.all(16),
-                            backgroundColor: Colors.red.withOpacity(0.05),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(15),
-                            ),
+                                child: CircleAvatar(
+                                  radius: 40,
+                                  backgroundColor: Colors.white,
+                                  backgroundImage: uploadedImageUrl != null
+                                      ? NetworkImage(uploadedImageUrl!)
+                                      : NetworkImage(
+                                          profile.avatar ??
+                                              "http://i.pravatar.cc/300",
+                                        ),
+                                ),
+                              ),
+                              const SizedBox(width: 20),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    profile.name ?? "",
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  Text(
+                                    profile.role ?? "member",
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const Spacer(),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.edit_outlined,
+                                  color: Colors.white,
+                                ),
+                                onPressed: pickImage,
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                        Padding(
+                          padding: const EdgeInsets.all(24.0),
+                          child: Column(
+                            children: [
+                              _buildSectionTitle('Account Settings'),
+                              _buildProfileTile(
+                                Icons.shopping_bag_outlined,
+                                'My Orders',
+                                'Track your orders',
+                              ),
+                              _buildProfileTile(
+                                Icons.favorite_outline,
+                                'Wishlist',
+                                'Your favorite items',
+                              ),
+                              _buildProfileTile(
+                                Icons.location_on_outlined,
+                                'Shipping Address',
+                                'Manage your addresses',
+                              ),
+                              _buildProfileTile(
+                                Icons.payment_outlined,
+                                'Payment Methods',
+                                'Credit cards, wallets',
+                              ),
+                              const SizedBox(height: 24),
+                              _buildSectionTitle('App Settings'),
+                              _buildProfileTile(
+                                Icons.notifications_none,
+                                'Notifications',
+                                'Control your alerts',
+                              ),
+                              _buildProfileTile(
+                                Icons.lock_outline,
+                                'Privacy',
+                                'Manage your security',
+                              ),
+                              const SizedBox(height: 32),
+                              SizedBox(
+                                width: double.infinity,
+                                child: TextButton.icon(
+                                  onPressed: () {},
+                                  icon: const Icon(
+                                    Icons.logout,
+                                    color: Colors.red,
+                                  ),
+                                  label: const Text(
+                                    'Logout',
+                                    style: TextStyle(
+                                      color: Colors.red,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.all(16),
+                                    backgroundColor: Colors.red.withOpacity(
+                                      0.05,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(15),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return const SizedBox();
+              },
             ),
           );
         },
